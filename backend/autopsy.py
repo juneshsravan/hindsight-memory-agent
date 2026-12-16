@@ -1,15 +1,8 @@
 
-import os
 import json
-from pathlib import Path
-from dotenv import load_dotenv
-from groq import Groq
 
+from .groq_handler import generate_response
 
-BASE_DIR = Path(__file__).resolve().parent.parent
-load_dotenv(BASE_DIR / ".env")
-
-MODEL = "openai/gpt-oss-120b"
 
 VALID_WEAKNESSES = {
     "vague_timeline",
@@ -68,7 +61,10 @@ RULES:
 10. Do not invent prices, deadlines, regulations
     or client requirements.
 
-11. Return only valid JSON.
+11. Do not assume foreign regulations apply to
+    Indian clients without supporting information.
+
+12. Return only valid JSON.
 
 OUTPUT FORMAT:
 
@@ -81,8 +77,9 @@ OUTPUT FORMAT:
     "positive_takeaway": null
 }
 
-For won deals, positive_takeaway should explain
-what worked based on available information.
+For won deals, positive_takeaway must be a non-empty
+string explaining what worked based on available
+information, without inventing reasons for the win.
 
 For lost deals, positive_takeaway can be null.
 """
@@ -112,6 +109,7 @@ def validate_autopsy(result, deal):
     ]
 
     for field in required_fields:
+
         value = result.get(field)
 
         if not isinstance(value, str) or not value.strip():
@@ -128,8 +126,18 @@ def validate_autopsy(result, deal):
     positive_takeaway = result.get("positive_takeaway")
 
     if positive_takeaway is not None:
-        if not isinstance(positive_takeaway, str):
+
+        if (
+            not isinstance(positive_takeaway, str)
+            or not positive_takeaway.strip()
+        ):
             raise ValueError("Invalid positive takeaway.")
+
+    if deal["result"] == "won" and not positive_takeaway:
+
+        raise ValueError(
+            "Won deals require a positive takeaway."
+        )
 
     return {
         "deal_id": deal.get("id"),
@@ -147,7 +155,8 @@ def validate_autopsy(result, deal):
 
 def analyze_deal(deal):
     """
-    Analyse a past deal and generate reusable lessons.
+    Analyse a past deal and generate reusable lessons
+    using the centralized Groq handler.
     """
 
     if not isinstance(deal, dict):
@@ -160,18 +169,19 @@ def analyze_deal(deal):
     ]
 
     for field in required_fields:
+
         value = deal.get(field)
 
         if not isinstance(value, str) or not value.strip():
-            raise ValueError(f"Missing or invalid field: {field}")
+            raise ValueError(
+                f"Missing or invalid field: {field}"
+            )
 
     if deal["result"] not in ("won", "lost"):
-        raise ValueError("Deal result must be won or lost.")
 
-    api_key = os.getenv("GROQ_API_KEY")
-
-    if not api_key:
-        raise RuntimeError("GROQ_API_KEY is missing from .env.")
+        raise ValueError(
+            "Deal result must be won or lost."
+        )
 
     messages = [
         {
@@ -189,42 +199,33 @@ def analyze_deal(deal):
 
     last_error = None
 
-    with Groq(
-        api_key=api_key,
-        timeout=30.0,
-        max_retries=0
-    ) as groq_client:
+    for attempt in range(2):
 
-        for attempt in range(2):
+        try:
 
-            try:
+            raw_output = generate_response(
+                messages=messages,
+                temperature=0.1,
+                max_completion_tokens=2048
+            )
 
-                response = groq_client.chat.completions.create(
-                    model=MODEL,
-                    messages=messages,
-                    temperature=0.1,
-                    max_completion_tokens=2048,
-                    response_format={"type": "json_object"}
+            result = json.loads(raw_output)
+
+            return validate_autopsy(result, deal)
+
+        except (ValueError, TypeError) as error:
+
+            last_error = error
+
+            messages.append({
+                "role": "user",
+                "content": (
+                    "Return valid JSON matching the required "
+                    "schema. Evidence must be an exact "
+                    "quotation from the proposal or Missing. "
+                    "Won deals must include a positive takeaway."
                 )
-
-                raw_output = response.choices[0].message.content
-
-                result = json.loads(raw_output or "")
-
-                return validate_autopsy(result, deal)
-
-            except (ValueError, TypeError) as error:
-
-                last_error = error
-
-                messages.append({
-                    "role": "user",
-                    "content": (
-                        "Return valid JSON matching the required "
-                        "schema. Evidence must be an exact "
-                        "quotation from the proposal or Missing."
-                    )
-                })
+            })
 
     raise RuntimeError(
         "Autopsy failed validation after two attempts."

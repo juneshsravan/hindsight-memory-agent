@@ -1,15 +1,7 @@
 
-import os
 import json
-from pathlib import Path
-from dotenv import load_dotenv
-from groq import Groq
 
-
-BASE_DIR = Path(__file__).resolve().parent.parent
-load_dotenv(BASE_DIR / ".env")
-
-MODEL = "openai/gpt-oss-120b"
+from .groq_handler import generate_response
 
 
 DEBRIEF_PROMPT = """
@@ -45,6 +37,11 @@ RULES:
 - For won deals, ask what worked well.
 - For lost deals, ask what could have been improved.
 - Distinguish confirmed feedback from AI assumptions.
+- Do not ask leading or accusatory questions.
+- Do not assume that the proposal caused the outcome.
+- Do not assume foreign regulations apply to Indian
+  clients without supporting information.
+- Avoid asking for unnecessary confidential information.
 - Return exactly five questions.
 - Return only valid JSON.
 
@@ -76,7 +73,9 @@ def validate_debrief(data, deal):
         raise ValueError("Questions must be a list.")
 
     if len(questions) != 5:
-        raise ValueError("Exactly five questions are required.")
+        raise ValueError(
+            "Exactly five questions are required."
+        )
 
     clean_questions = []
     seen_questions = set()
@@ -95,7 +94,12 @@ def validate_debrief(data, deal):
         if not isinstance(purpose, str) or not purpose.strip():
             raise ValueError("Purpose cannot be empty.")
 
-        normalized = question.strip().lower()
+        normalized = " ".join(
+            question.casefold().split()
+        ).rstrip("?!. ")
+
+        if not normalized:
+            raise ValueError("Invalid question.")
 
         if normalized in seen_questions:
             raise ValueError("Duplicate question detected.")
@@ -120,7 +124,8 @@ def validate_debrief(data, deal):
 
 def generate_debrief(deal):
     """
-    Generate five debrief questions for a past deal.
+    Generate five debrief questions using
+    the centralized Groq handler.
     """
 
     if not isinstance(deal, dict):
@@ -137,15 +142,16 @@ def generate_debrief(deal):
         value = deal.get(field)
 
         if not isinstance(value, str) or not value.strip():
-            raise ValueError(f"Missing or invalid field: {field}")
+
+            raise ValueError(
+                f"Missing or invalid field: {field}"
+            )
 
     if deal["result"] not in ("won", "lost"):
-        raise ValueError("Deal result must be won or lost.")
 
-    api_key = os.getenv("GROQ_API_KEY")
-
-    if not api_key:
-        raise RuntimeError("GROQ_API_KEY is missing from .env.")
+        raise ValueError(
+            "Deal result must be won or lost."
+        )
 
     messages = [
         {
@@ -163,41 +169,33 @@ def generate_debrief(deal):
 
     last_error = None
 
-    with Groq(
-        api_key=api_key,
-        timeout=30.0,
-        max_retries=0
-    ) as groq_client:
+    for attempt in range(2):
 
-        for attempt in range(2):
+        try:
 
-            try:
+            raw_output = generate_response(
+                messages=messages,
+                temperature=0.1,
+                max_completion_tokens=2048
+            )
 
-                response = groq_client.chat.completions.create(
-                    model=MODEL,
-                    messages=messages,
-                    temperature=0.1,
-                    max_completion_tokens=2048,
-                    response_format={"type": "json_object"}
+            result = json.loads(raw_output)
+
+            return validate_debrief(result, deal)
+
+        except (ValueError, TypeError) as error:
+
+            last_error = error
+
+            messages.append({
+                "role": "user",
+                "content": (
+                    "Return exactly five unique, non-empty "
+                    "questions with clear purposes in the "
+                    "required JSON format. "
+                    "Do not invent client feedback."
                 )
-
-                raw_output = response.choices[0].message.content
-
-                result = json.loads(raw_output or "")
-
-                return validate_debrief(result, deal)
-
-            except (ValueError, TypeError) as error:
-
-                last_error = error
-
-                messages.append({
-                    "role": "user",
-                    "content": (
-                        "Return exactly five unique questions "
-                        "in the required JSON format."
-                    )
-                })
+            })
 
     raise RuntimeError(
         "Debrief generation failed after two attempts."
@@ -206,14 +204,24 @@ def generate_debrief(deal):
 
 def classify_feedback(answer, client_confirmed=False):
     """
-    Label feedback based on its confirmed source.
+    Label feedback based on the source declared
+    by the caller.
+
+    This function does not independently verify
+    whether the client provided the feedback.
     """
 
     if not isinstance(answer, str) or not answer.strip():
-        raise ValueError("Feedback cannot be empty.")
+
+        raise ValueError(
+            "Feedback cannot be empty."
+        )
 
     if not isinstance(client_confirmed, bool):
-        raise ValueError("client_confirmed must be a boolean.")
+
+        raise ValueError(
+            "client_confirmed must be a boolean."
+        )
 
     return {
         "answer": answer.strip(),
