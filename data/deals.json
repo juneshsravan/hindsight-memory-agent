@@ -1,7 +1,202 @@
 [
-  {"id": "deal-001", "client": "Greenleaf Hospital", "industry": "healthcare", "proposal_text": "We will build a patient booking app with online payments. We will deliver soon after the design is approved. The total cost is Rs 8,50,000.", "result": "lost", "weakness": "vague_timeline", "reason": "The client said there were no clear delivery dates.", "reason_source": "client_said"},
-  {"id": "deal-002", "client": "City Care Clinic", "industry": "healthcare", "proposal_text": "Our team will create a clinic management system for doctors and staff. Week 1-2: design. Week 3-8: development. Week 9: testing. Total cost: Rs 6,20,000.", "result": "lost", "weakness": "no_security", "reason": "The client said the proposal did not explain how patient data would be protected.", "reason_source": "client_said"},
-  {"id": "deal-003", "client": "Northstar Logistics", "industry": "logistics", "proposal_text": "We will build a delivery tracking portal. Week 1-2: design. Week 3-6: development. Week 7: testing and launch. Cost: Rs 4,80,000, split into three payments. Support is free for 3 months.", "result": "won", "weakness": "none", "reason": "The client liked the weekly plan and clear payments.", "reason_source": "client_said"},
-  {"id": "deal-004", "client": "Bluewave Retail", "industry": "retail", "proposal_text": "We will redesign your online store and improve its speed. We will finish the work quickly. Cost: Rs 3,40,000.", "result": "lost", "weakness": "vague_timeline", "reason": "The client chose a company that gave exact dates.", "reason_source": "client_said"},
-  {"id": "deal-005", "client": "Sunrise Diagnostics", "industry": "healthcare", "proposal_text": "We will create a lab report portal in 8 weeks. The price will depend on the final work. Reports can be downloaded as PDF files.", "result": "lost", "weakness": "unclear_pricing", "reason": "The final price was probably not clear enough.", "reason_source": "ai_guess"}
+  {
+    "id": "deal-001",
+    "client": "Greenleaf Hospital",
+    "industry": "healthcare",
+    "proposal_text": "We will build a patient booking app with online payments. We will deliver soon after the design is approved. The total cost is Rs 8,50,000.",
+    "result": "lost",
+    "weakness": "vague_timeline",
+    "reason": "The client said there were no clear delivery dates.",
+    "reason_source": "client_said"
+  },
+  {
+    "id": "deal-002",
+    "client": "City Care Clinic",
+    "industry": "healthcare",
+    "proposal_text": "Our team will create a clinic management system for doctors and staff. Week 1-2: design. Week 3-8: development. Week 9: testing. Total cost: Rs 6,20,000.",
+    "result": "lost",
+    "weakness": "no_security",
+    "reason": "The client said the proposal did not explain how patient data would be protected.",
+    "reason_source": "client_said"
+  },
+  {
+    "id": "deal-003",
+    "client": "Northstar Logistics",
+    "industry": "logistics",
+    "proposal_text": "We will build a delivery tracking portal. Week 1-2: design. Week 3-6: development. Week 7: testing and launch. Cost: Rs 4,80,000, split into three payments. Support is free for 3 months.",
+    "result": "won",
+    "weakness": "none",
+    "reason": "The client liked the weekly plan and clear payments.",
+    "reason_source": "client_said"
+  },
+  {
+    "id": "deal-004",
+    "client": "Bluewave Retail",
+    "industry": "retail",
+    "proposal_text": "We will redesign your online store and improve its speed. We will finish the work quickly. Cost: Rs 3,40,000.",
+    "result": "lost",
+    "weakness": "vague_timeline",
+    "reason": "The client chose a company that gave exact dates.",
+    "reason_source": "client_said"
+  },
+  {
+    "id": "deal-005",
+    "client": "Sunrise Diagnostics",
+    "industry": "healthcare",
+    "proposal_text": "We will create a lab report portal in 8 weeks. The price will depend on the final work. Reports can be downloaded as PDF files.",
+    "result": "lost",
+    "weakness": "unclear_pricing",
+    "reason": "The final price was probably not clear enough.",
+    "reason_source": "ai_guess"
+  },
+  {
+    "id": "deal-006",
+    "client": "Velmora Hospital",
+    "industry": "healthcare",
+    "proposal_text": "We will develop a hospital management portal from January 4 to March 5, 2027, with design, development and testing milestones. Patient data will be encrypted in transit and at rest, with role-based access and audit logs. The fixed price is Rs 9,20,000, payable in three milestones.",
+    "result": "lost",
+    "weakness": "no_support_plan",
+    "reason": "The hospital needed technical assistance at night and on weekends, but the proposal did not include post-launch support.",
+    "reason_source": "client_said"
+  },
+  {
+    "id": "deal-007",
+    "client": "Cartvexa Commerce",
+    "industry": "e-commerce",
+    "proposal_text": "We will develop an online shopping platform with product search, customer accounts and payment processing. Delivery will take 10 weeks. The fixed price is Rs 5,40,000, including three months of maintenance.",
+    "result": "lost",
+    "weakness": "no_security",
+    "reason": "The client said the proposal lacked information about payment security and customer data protection.",
+    "reason_source": "client_said"
+  },
+  {
+    "id": "deal-008",
+    "client": "Learnovia Academy",
+    "industry": "education",
+    "proposal_text": "We will deliver a learning management platform in eight weeks with weekly milestones. The fixed cost is Rs 4,50,000. We include encrypted data storage, role-based access, relevant education project examples and six months of technical support.",
+    "result": "won",
+    "weakness": "none",
+    "reason": "The client appreciated the transparent pricing, structured delivery schedule and maintenance commitments.",
+    "reason_source": "client_said"
+  },
+  {
+    "id": "deal-009",
+    "client": "Medivanta Medical Centre",
+    "industry": "healthcare",
+    "proposal_text": "We will build a patient records and appointment system from January 11 to March 12, 2027. Design, development and testing will follow agreed milestones. The platform includes encryption, multi-factor authentication, access controls and automated backups. The fixed project cost is Rs 7,80,000, split into three payments.",
+    "result": "lost",
+    "weakness": "no_support_plan",
+    "reason": "The medical centre required overnight and weekend assistance because its clinical operations run continuously.",
+    "reason_source": "client_said"
+  },
+  {
+    "id": "deal-010",
+    "client": "Fleetnexa Transport",
+    "industry": "logistics",
+    "proposal_text": "We will develop a fleet tracking dashboard with secure authentication, vehicle monitoring and six months of maintenance. Our team will complete the project as early as possible. The fixed cost is Rs 6,50,000.",
+    "result": "lost",
+    "weakness": "vague_timeline",
+    "reason": "The client requested a confirmed implementation schedule before expanding its delivery operations.",
+    "reason_source": "client_said"
+  },
+  {
+    "id": "deal-011",
+    "client": "Finvora Advisory",
+    "industry": "finance",
+    "proposal_text": "We will build a financial reporting dashboard in nine weeks. The fixed cost is Rs 8,00,000. The platform includes encryption, audit logs, access controls and six months of support.",
+    "result": "lost",
+    "weakness": "no_similar_work",
+    "reason": "The client may have preferred an agency with demonstrated experience in financial reporting software.",
+    "reason_source": "ai_guess"
+  },
+  {
+    "id": "deal-012",
+    "client": "Curevanta Specialty Hospital",
+    "industry": "healthcare",
+    "proposal_text": "We will develop an emergency department and inpatient management system from February 1 to April 2, 2027. The project includes scheduled design reviews, development milestones and acceptance testing. Security includes encrypted medical records, restricted staff permissions and audit logging. The total fixed price is Rs 12,40,000, payable in four milestones.",
+    "result": "lost",
+    "weakness": "no_support_plan",
+    "reason": "The hospital said emergency staff needed immediate technical help during late-night shifts and public holidays.",
+    "reason_source": "client_said"
+  },
+  {
+    "id": "deal-013",
+    "client": "Shoplume Retail",
+    "industry": "retail",
+    "proposal_text": "We will build an inventory management platform within seven weeks. The fixed cost is Rs 3,80,000 with clearly defined payment milestones. The platform includes secure authentication, encrypted records, relevant retail project examples and 90 days of maintenance.",
+    "result": "won",
+    "weakness": "none",
+    "reason": "The client selected the agency because the proposal clearly defined costs, deliverables and post-launch responsibilities.",
+    "reason_source": "client_said"
+  },
+  {
+    "id": "deal-014",
+    "client": "Datalume Technologies",
+    "industry": "information technology",
+    "proposal_text": "We will develop an employee analytics dashboard in six weeks with weekly progress reviews. The platform includes role-based access, encryption and three months of support. The final development cost will be decided after implementation begins.",
+    "result": "lost",
+    "weakness": "unclear_pricing",
+    "reason": "The client said it could not approve the project without a fixed budget and payment schedule.",
+    "reason_source": "client_said"
+  },
+  {
+    "id": "deal-015",
+    "client": "Novacrest Diagnostics",
+    "industry": "healthcare",
+    "proposal_text": "We will create a diagnostic report and laboratory management portal from February 8 to April 9, 2027. The schedule includes design approval, development, integration and testing milestones. Reports will be encrypted, with multi-factor authentication, role-based permissions and secure backups. The fixed cost is Rs 8,60,000, payable in three stages.",
+    "result": "lost",
+    "weakness": "no_support_plan",
+    "reason": "The diagnostic centre needed technical support outside normal business hours, especially during weekend laboratory operations.",
+    "reason_source": "client_said"
+  },
+  {
+    "id": "deal-016",
+    "client": "Pixelvanta Studio",
+    "industry": "creative services",
+    "proposal_text": "We will develop a portfolio and client management website soon. The fixed price is Rs 2,80,000. The platform includes secure authentication, examples of previous creative projects and three months of maintenance.",
+    "result": "won",
+    "weakness": "vague_timeline",
+    "reason": "The client accepted the flexible delivery schedule because of its existing relationship with the agency.",
+    "reason_source": "client_said"
+  },
+  {
+    "id": "deal-017",
+    "client": "Pharmelix Network",
+    "industry": "healthcare",
+    "proposal_text": "We will create an online prescription and pharmacy ordering platform in eight weeks. The fixed project price is Rs 6,90,000, including six months of maintenance and technical assistance. Customers can upload prescriptions and place medicine orders.",
+    "result": "lost",
+    "weakness": "no_security",
+    "reason": "The client may have been concerned about the absence of secure prescription storage and privacy safeguards.",
+    "reason_source": "ai_guess"
+  },
+  {
+    "id": "deal-018",
+    "client": "Serenova Hospital",
+    "industry": "healthcare",
+    "proposal_text": "We will build a hospital appointment, billing and patient records system from March 1 to April 30, 2027. The project includes weekly milestones, integration testing and a confirmed launch date. Security includes encryption in transit and at rest, role-based access, audit logs and daily backups. The fixed price is Rs 10,50,000, split into three milestone payments.",
+    "result": "lost",
+    "weakness": "no_support_plan",
+    "reason": "The hospital required round-the-clock troubleshooting, including nights and weekends, to avoid disruptions to patient services.",
+    "reason_source": "client_said"
+  },
+  {
+    "id": "deal-019",
+    "client": "Agrovexa Solutions",
+    "industry": "agriculture",
+    "proposal_text": "We will develop an agricultural supply chain dashboard in ten weeks with weekly milestones. The fixed price is Rs 5,60,000. The platform includes encrypted data storage, secure authentication and six months of maintenance.",
+    "result": "lost",
+    "weakness": "no_similar_work",
+    "reason": "The client requested examples of previous agricultural supply chain projects, which the proposal did not provide.",
+    "reason_source": "client_said"
+  },
+  {
+    "id": "deal-020",
+    "client": "Carelume Health Systems",
+    "industry": "healthcare",
+    "proposal_text": "We will deliver a hospital management platform from March 1 to May 7, 2027, with weekly milestones and acceptance testing. The fixed price is Rs 14,20,000, payable in four stages. Patient records will be encrypted in transit and at rest with multi-factor authentication, role-based access and audit logs. We include relevant healthcare portfolio examples, twelve months of maintenance and 24/7 technical assistance, including weekends and holidays.",
+    "result": "won",
+    "weakness": "none",
+    "reason": "The hospital selected the agency because of its clear delivery schedule, security commitments, transparent pricing and round-the-clock support.",
+    "reason_source": "client_said"
+  }
 ]
