@@ -1,10 +1,54 @@
-
 [
-  {"id": "deal-001", "client": "Greenleaf Hospital", "industry": "healthcare", "proposal_text": "We will build a patient booking app with online payments. We will deliver soon after the design is approved. The total cost is Rs 8,50,000.", "result": "lost", "weakness": "vague_timeline", "reason": "The client said there were no clear delivery dates.", "reason_source": "client_said"},
-  {"id": "deal-002", "client": "City Care Clinic", "industry": "healthcare", "proposal_text": "Our team will create a clinic management system for doctors and staff. Week 1-2: design. Week 3-8: development. Week 9: testing. Total cost: Rs 6,20,000.", "result": "lost", "weakness": "no_security", "reason": "The client said the proposal did not explain how patient data would be protected.", "reason_source": "client_said"},
-  {"id": "deal-003", "client": "Northstar Logistics", "industry": "logistics", "proposal_text": "We will build a delivery tracking portal. Week 1-2: design. Week 3-6: development. Week 7: testing and launch. Cost: Rs 4,80,000, split into three payments. Support is free for 3 months.", "result": "won", "weakness": "none", "reason": "The client liked the weekly plan and clear payments.", "reason_source": "client_said"},
-  {"id": "deal-004", "client": "Bluewave Retail", "industry": "retail", "proposal_text": "We will redesign your online store and improve its speed. We will finish the work quickly. Cost: Rs 3,40,000.", "result": "lost", "weakness": "vague_timeline", "reason": "The client chose a company that gave exact dates.", "reason_source": "client_said"},
-  {"id": "deal-005", "client": "Sunrise Diagnostics", "industry": "healthcare", "proposal_text": "We will create a lab report portal in 8 weeks. The price will depend on the final work. Reports can be downloaded as PDF files.", "result": "lost", "weakness": "unclear_pricing", "reason": "The final price was probably not clear enough.", "reason_source": "ai_guess"},
+  {
+    "id": "deal-001",
+    "client": "Greenleaf Hospital",
+    "industry": "healthcare",
+    "proposal_text": "We will build a patient booking app with online payments. We will deliver soon after the design is approved. The total cost is Rs 8,50,000.",
+    "result": "lost",
+    "weakness": "vague_timeline",
+    "reason": "The client said there were no clear delivery dates.",
+    "reason_source": "client_said"
+  },
+  {
+    "id": "deal-002",
+    "client": "City Care Clinic",
+    "industry": "healthcare",
+    "proposal_text": "Our team will create a clinic management system for doctors and staff. Week 1-2: design. Week 3-8: development. Week 9: testing. Total cost: Rs 6,20,000.",
+    "result": "lost",
+    "weakness": "no_security",
+    "reason": "The client said the proposal did not explain how patient data would be protected.",
+    "reason_source": "client_said"
+  },
+  {
+    "id": "deal-003",
+    "client": "Northstar Logistics",
+    "industry": "logistics",
+    "proposal_text": "We will build a delivery tracking portal. Week 1-2: design. Week 3-6: development. Week 7: testing and launch. Cost: Rs 4,80,000, split into three payments. Support is free for 3 months.",
+    "result": "won",
+    "weakness": "none",
+    "reason": "The client liked the weekly plan and clear payments.",
+    "reason_source": "client_said"
+  },
+  {
+    "id": "deal-004",
+    "client": "Bluewave Retail",
+    "industry": "retail",
+    "proposal_text": "We will redesign your online store and improve its speed. We will finish the work quickly. Cost: Rs 3,40,000.",
+    "result": "lost",
+    "weakness": "vague_timeline",
+    "reason": "The client chose a company that gave exact dates.",
+    "reason_source": "client_said"
+  },
+  {
+    "id": "deal-005",
+    "client": "Sunrise Diagnostics",
+    "industry": "healthcare",
+    "proposal_text": "We will create a lab report portal in 8 weeks. The price will depend on the final work. Reports can be downloaded as PDF files.",
+    "result": "lost",
+    "weakness": "unclear_pricing",
+    "reason": "The final price was probably not clear enough.",
+    "reason_source": "ai_guess"
+  },
   {
     "id": "deal-006",
     "client": "Velmora Hospital",
