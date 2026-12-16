@@ -1,0 +1,203 @@
+
+[
+  {
+    "id": "deal-001",
+    "client": "Greenleaf Hospital",
+    "industry": "healthcare",
+    "proposal_text": "We will develop your hospital management website soon. Our team will provide a modern and user-friendly platform.",
+    "result": "lost",
+    "weakness": "vague_timeline",
+    "reason": "The client rejected the proposal because it did not include exact delivery dates or project milestones.",
+    "reason_source": "client_said"
+  },
+  {
+    "id": "deal-002",
+    "client": "MediCare Diagnostics",
+    "industry": "healthcare",
+    "proposal_text": "We will build an online patient report portal with login and report download features.",
+    "result": "lost",
+    "weakness": "no_security",
+    "reason": "The client required patient data encryption, access controls and secure report storage, which were not mentioned.",
+    "reason_source": "client_said"
+  },
+  {
+    "id": "deal-003",
+    "client": "UrbanCart Retail",
+    "industry": "e-commerce",
+    "proposal_text": "We will create your e-commerce website. Pricing will be discussed later.",
+    "result": "lost",
+    "weakness": "unclear_pricing",
+    "reason": "The client selected another agency that provided a detailed cost breakdown.",
+    "reason_source": "client_said"
+  },
+  {
+    "id": "deal-004",
+    "client": "City Clinic",
+    "industry": "healthcare",
+    "proposal_text": "We will finish quickly. The website will include appointment booking and patient registration.",
+    "result": "lost",
+    "weakness": "vague_timeline",
+    "reason": "The client needed a confirmed launch date before opening a new clinic branch.",
+    "reason_source": "client_said"
+  },
+  {
+    "id": "deal-005",
+    "client": "BrightPath Academy",
+    "industry": "education",
+    "proposal_text": "We will deliver the website in 30 days with weekly milestones. The total cost is INR 60000. We include HTTPS, role-based access, relevant portfolio examples and 90 days of support.",
+    "result": "won",
+    "weakness": "none",
+    "reason": "The client appreciated the clear timeline, transparent pricing, security commitments and support plan.",
+    "reason_source": "client_said"
+  },
+  {
+    "id": "deal-006",
+    "client": "Lotus Multispeciality Hospital",
+    "industry": "healthcare",
+    "proposal_text": "The hospital portal will store patient records and appointment information in a central database.",
+    "result": "lost",
+    "weakness": "no_security",
+    "reason": "The hospital rejected the proposal because it lacked encryption and role-based access commitments.",
+    "reason_source": "client_said"
+  },
+  {
+    "id": "deal-007",
+    "client": "CarePlus Pharmacy",
+    "industry": "healthcare",
+    "proposal_text": "Customers can upload prescriptions and place medicine orders through our platform.",
+    "result": "lost",
+    "weakness": "no_security",
+    "reason": "The client raised concerns about the privacy and secure storage of uploaded prescriptions.",
+    "reason_source": "client_said"
+  },
+  {
+    "id": "deal-008",
+    "client": "Sunrise Dental Care",
+    "industry": "healthcare",
+    "proposal_text": "We expect to complete your appointment booking system as early as possible.",
+    "result": "lost",
+    "weakness": "vague_timeline",
+    "reason": "The client required a fixed implementation schedule with testing and deployment milestones.",
+    "reason_source": "client_said"
+  },
+  {
+    "id": "deal-009",
+    "client": "NovaTech Solutions",
+    "industry": "information technology",
+    "proposal_text": "Our developers will complete the dashboard within a reasonable time.",
+    "result": "lost",
+    "weakness": "vague_timeline",
+    "reason": "The client chose a competitor that committed to a four-week delivery schedule.",
+    "reason_source": "client_said"
+  },
+  {
+    "id": "deal-010",
+    "client": "FreshBasket Foods",
+    "industry": "e-commerce",
+    "proposal_text": "The development cost will depend on the final requirements and additional features.",
+    "result": "lost",
+    "weakness": "unclear_pricing",
+    "reason": "The client may have considered the absence of a cost estimate financially risky.",
+    "reason_source": "ai_guess"
+  },
+  {
+    "id": "deal-011",
+    "client": "Aarogya Health Centre",
+    "industry": "healthcare",
+    "proposal_text": "We will develop a patient portal with medical history, online appointments and downloadable reports.",
+    "result": "lost",
+    "weakness": "no_security",
+    "reason": "The client explicitly required encrypted medical records, access logs and restricted staff permissions.",
+    "reason_source": "client_said"
+  },
+  {
+    "id": "deal-012",
+    "client": "EduBridge Learning",
+    "industry": "education",
+    "proposal_text": "We will build and deploy your learning management system and hand over the completed website.",
+    "result": "lost",
+    "weakness": "no_support_plan",
+    "reason": "The client wanted maintenance, bug fixes and technical assistance after deployment.",
+    "reason_source": "client_said"
+  },
+  {
+    "id": "deal-013",
+    "client": "SwiftMove Logistics",
+    "industry": "logistics",
+    "proposal_text": "Our agency can develop a complete shipment tracking and fleet management platform.",
+    "result": "lost",
+    "weakness": "no_similar_work",
+    "reason": "The client requested examples of previous logistics software projects, which were not provided.",
+    "reason_source": "client_said"
+  },
+  {
+    "id": "deal-014",
+    "client": "HealWell Medical Centre",
+    "industry": "healthcare",
+    "proposal_text": "The website will include patient registration, appointment scheduling and online payments.",
+    "result": "lost",
+    "weakness": "no_security",
+    "reason": "The client may have been concerned about payment security and protection of patient information.",
+    "reason_source": "ai_guess"
+  },
+  {
+    "id": "deal-015",
+    "client": "PixelCraft Studio",
+    "industry": "creative services",
+    "proposal_text": "We will deliver your portfolio website soon and coordinate the launch with your team.",
+    "result": "won",
+    "weakness": "vague_timeline",
+    "reason": "The client accepted a flexible timeline because of an existing relationship with the agency.",
+    "reason_source": "client_said"
+  },
+  {
+    "id": "deal-016",
+    "client": "MetroMart Stores",
+    "industry": "retail",
+    "proposal_text": "We will build your inventory management system and discuss the final budget after development begins.",
+    "result": "lost",
+    "weakness": "unclear_pricing",
+    "reason": "The client required a fixed budget and payment milestones before approving the project.",
+    "reason_source": "client_said"
+  },
+  {
+    "id": "deal-017",
+    "client": "LifeCare Diagnostics",
+    "industry": "healthcare",
+    "proposal_text": "Our responsibility ends after successful deployment of the diagnostic booking portal.",
+    "result": "lost",
+    "weakness": "no_support_plan",
+    "reason": "The client required at least six months of technical support and maintenance.",
+    "reason_source": "client_said"
+  },
+  {
+    "id": "deal-018",
+    "client": "FinEdge Advisory",
+    "industry": "finance",
+    "proposal_text": "Our team has the technical skills required to develop your financial management dashboard.",
+    "result": "lost",
+    "weakness": "no_similar_work",
+    "reason": "The client may have preferred an agency with demonstrated experience in financial software.",
+    "reason_source": "ai_guess"
+  },
+  {
+    "id": "deal-019",
+    "client": "Harmony Wellness",
+    "industry": "healthcare",
+    "proposal_text": "We will deliver the completed wellness booking platform and provide the source code.",
+    "result": "lost",
+    "weakness": "no_support_plan",
+    "reason": "The client requested ongoing bug fixes, software updates and post-launch assistance.",
+    "reason_source": "client_said"
+  },
+  {
+    "id": "deal-020",
+    "client": "HopeCare Hospital",
+    "industry": "healthcare",
+    "proposal_text": "We will deliver the hospital portal in 45 days with weekly milestones. The fixed project cost is INR 150000. Patient data will be encrypted in transit and at rest with role-based access and audit logs. We include relevant healthcare portfolio examples and six months of maintenance and technical support.",
+    "result": "won",
+    "weakness": "none",
+    "reason": "The client selected the agency because of its clear delivery schedule, transparent pricing, security commitments, relevant experience and maintenance plan.",
+    "reason_source": "client_said"
+  }
+]
