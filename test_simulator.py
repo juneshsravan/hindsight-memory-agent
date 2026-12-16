@@ -1,6 +1,8 @@
 
+import argparse
 import json
 from pathlib import Path
+
 from backend.simulator import (
     calculate_win_score,
     simulate_proposal
@@ -19,9 +21,11 @@ with open(
 
 passed = 0
 failed = 0
+skipped = 0
 
 
 def run_test(name, test_function):
+
     global passed, failed
 
     print("\n" + "=" * 60)
@@ -29,67 +33,203 @@ def run_test(name, test_function):
     print("=" * 60)
 
     try:
+
         test_function()
+
         print("Validation: PASSED")
         passed += 1
 
     except Exception as error:
-        print(f"Validation: FAILED - {error}")
+
+        print(
+            f"Validation: FAILED - "
+            f"{type(error).__name__}: {error}"
+        )
+
         failed += 1
+
+
+def create_analysis(weaknesses):
+
+    return {
+        "risk": "medium" if weaknesses else "low",
+        "warnings": [
+            {"weakness": weakness}
+            for weakness in weaknesses
+        ]
+    }
+
+
+def verify_score(
+    weaknesses,
+    expected_score,
+    expected_readiness
+):
+
+    analysis = create_analysis(weaknesses)
+
+    result = calculate_win_score(analysis)
+
+    print(json.dumps(result, indent=4))
+
+    assert result["win_score"] == expected_score
+
+    assert result["readiness"] == expected_readiness
+
+    assert 0 <= result["win_score"] <= 100
+
+    assert result["total_weaknesses"] == len(
+        set(weaknesses)
+    )
 
 
 def test_no_weaknesses():
 
-    analysis = {
-        "risk": "low",
-        "warnings": []
-    }
-
-    result = calculate_win_score(analysis)
-
-    print(json.dumps(result, indent=4))
-
-    assert result["win_score"] == 100
-    assert result["readiness"] == "strong"
+    verify_score([], 100, "strong")
 
 
 def test_all_weaknesses():
 
-    analysis = {
-        "risk": "high",
-        "warnings": [
-            {"weakness": "no_security"},
-            {"weakness": "vague_timeline"},
-            {"weakness": "unclear_pricing"},
-            {"weakness": "no_support_plan"},
-            {"weakness": "no_similar_work"}
-        ]
-    }
-
-    result = calculate_win_score(analysis)
-
-    print(json.dumps(result, indent=4))
-
-    assert result["win_score"] == 10
-    assert result["readiness"] == "weak"
+    verify_score(
+        [
+            "no_security",
+            "vague_timeline",
+            "unclear_pricing",
+            "no_support_plan",
+            "no_similar_work"
+        ],
+        10,
+        "weak"
+    )
 
 
 def test_duplicate_weaknesses():
 
-    analysis = {
-        "risk": "medium",
-        "warnings": [
-            {"weakness": "vague_timeline"},
-            {"weakness": "vague_timeline"}
-        ]
-    }
+    verify_score(
+        [
+            "vague_timeline",
+            "vague_timeline"
+        ],
+        80,
+        "strong"
+    )
 
-    result = calculate_win_score(analysis)
 
-    print(json.dumps(result, indent=4))
+def test_security_deduction():
 
-    assert result["win_score"] == 80
-    assert result["total_weaknesses"] == 1
+    verify_score(
+        ["no_security"],
+        75,
+        "moderate"
+    )
+
+
+def test_timeline_deduction():
+
+    verify_score(
+        ["vague_timeline"],
+        80,
+        "strong"
+    )
+
+
+def test_pricing_deduction():
+
+    verify_score(
+        ["unclear_pricing"],
+        80,
+        "strong"
+    )
+
+
+def test_support_deduction():
+
+    verify_score(
+        ["no_support_plan"],
+        85,
+        "strong"
+    )
+
+
+def test_similar_work_deduction():
+
+    verify_score(
+        ["no_similar_work"],
+        90,
+        "strong"
+    )
+
+
+def test_combined_weaknesses():
+
+    verify_score(
+        [
+            "no_security",
+            "vague_timeline"
+        ],
+        55,
+        "moderate"
+    )
+
+
+def test_moderate_boundary():
+
+    verify_score(
+        [
+            "no_security",
+            "no_support_plan",
+            "no_similar_work"
+        ],
+        50,
+        "moderate"
+    )
+
+
+def test_weak_readiness():
+
+    verify_score(
+        [
+            "no_security",
+            "vague_timeline",
+            "unclear_pricing"
+        ],
+        35,
+        "weak"
+    )
+
+
+def test_offline_improvement():
+
+    original = calculate_win_score(
+        create_analysis([
+            "no_security",
+            "vague_timeline",
+            "unclear_pricing",
+            "no_support_plan",
+            "no_similar_work"
+        ])
+    )
+
+    improved = calculate_win_score(
+        create_analysis([
+            "no_similar_work"
+        ])
+    )
+
+    original_score = original["win_score"]
+    improved_score = improved["win_score"]
+
+    improvement = improved_score - original_score
+
+    print("Original score:", original_score)
+    print("Improved score:", improved_score)
+    print("Score improvement:", improvement)
+
+    assert original_score == 10
+    assert improved_score == 90
+    assert improvement == 80
+
+    assert improved["readiness"] == "strong"
 
 
 def test_simulation():
@@ -121,7 +261,7 @@ def test_simulation():
     )
 
     result = simulate_proposal(
-        client="Apollo Demo Healthcare",
+        client="Demo Healthcare",
         original_draft=original_draft,
         improved_draft=improved_draft,
         past_deals=deals,
@@ -131,14 +271,20 @@ def test_simulation():
     print(json.dumps(
         result,
         indent=4,
-        ensure_ascii=False
+        ensure_ascii=True
     ))
 
-    original_score = result["original"]["score"]["win_score"]
-    improved_score = result["improved"]["score"]["win_score"]
+    original_score = (
+        result["original"]["score"]["win_score"]
+    )
+
+    improved_score = (
+        result["improved"]["score"]["win_score"]
+    )
 
     print("\nOriginal score:", original_score)
     print("Improved score:", improved_score)
+
     print(
         "Score improvement:",
         result["comparison"]["score_change"]
@@ -160,34 +306,97 @@ def test_simulation():
     ) > 0
 
 
-run_test(
-    "TEST 1: NO WEAKNESSES",
-    test_no_weaknesses
-)
+def main():
 
-run_test(
-    "TEST 2: ALL FIVE WEAKNESSES",
-    test_all_weaknesses
-)
+    global skipped
 
-run_test(
-    "TEST 3: DUPLICATE WEAKNESSES",
-    test_duplicate_weaknesses
-)
+    parser = argparse.ArgumentParser(
+        description="DealScar Simulator tests"
+    )
 
-run_test(
-    "TEST 4: PROPOSAL SIMULATION",
-    test_simulation
-)
+    parser.add_argument(
+        "--live",
+        action="store_true",
+        help="Include live Groq API testing"
+    )
+
+    args = parser.parse_args()
+
+    print("=" * 60)
+    print("DEALSCAR SIMULATOR TEST SUITE")
+    print("=" * 60)
+
+    print(
+        "Testing mode:",
+        "LIVE + OFFLINE" if args.live else "OFFLINE"
+    )
+
+    tests = [
+        ("NO WEAKNESSES", test_no_weaknesses),
+        ("ALL FIVE WEAKNESSES", test_all_weaknesses),
+        ("DUPLICATE WEAKNESSES", test_duplicate_weaknesses),
+        ("SECURITY DEDUCTION", test_security_deduction),
+        ("TIMELINE DEDUCTION", test_timeline_deduction),
+        ("PRICING DEDUCTION", test_pricing_deduction),
+        ("SUPPORT DEDUCTION", test_support_deduction),
+        ("SIMILAR WORK DEDUCTION", test_similar_work_deduction),
+        ("COMBINED WEAKNESSES", test_combined_weaknesses),
+        ("MODERATE BOUNDARY", test_moderate_boundary),
+        ("WEAK READINESS", test_weak_readiness),
+        ("OFFLINE IMPROVEMENT", test_offline_improvement)
+    ]
+
+    for index, (name, function) in enumerate(
+        tests,
+        start=1
+    ):
+
+        run_test(
+            f"TEST {index}: {name}",
+            function
+        )
+
+    if args.live:
+
+        run_test(
+            "TEST 13: LIVE PROPOSAL SIMULATION",
+            test_simulation
+        )
+
+    else:
+
+        print("\n" + "=" * 60)
+        print("TEST 13: LIVE PROPOSAL SIMULATION")
+        print("=" * 60)
+
+        print("SKIPPED: Live API testing not enabled.")
+
+        skipped += 1
+
+    print("\n" + "=" * 60)
+    print("FINAL SIMULATOR TEST RESULTS")
+    print("=" * 60)
+
+    print(f"Total tests: {passed + failed + skipped}")
+    print(f"Executed: {passed + failed}")
+    print(f"Passed: {passed}")
+    print(f"Failed: {failed}")
+    print(f"Skipped: {skipped}")
+
+    if failed > 0:
+
+        print("\nSIMULATOR TEST SUITE: FAILED")
+        raise SystemExit(1)
+
+    elif skipped > 0:
+
+        print("\nOFFLINE SIMULATOR TEST SUITE: PASSED")
+        print("Live simulation verification pending.")
+
+    else:
+
+        print("\nFULL SIMULATOR TEST SUITE: PASSED")
 
 
-print("\n" + "=" * 60)
-print("FINAL SIMULATOR TEST RESULTS")
-print("=" * 60)
-
-print(f"Total tests: {passed + failed}")
-print(f"Passed: {passed}")
-print(f"Failed: {failed}")
-
-if failed > 0:
-    raise SystemExit(1)
+if __name__ == "__main__":
+    main()
