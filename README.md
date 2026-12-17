@@ -138,6 +138,8 @@ All clients, proposals and results in this project are **invented for the demo**
 
 ## Team
 
-- A. Junesh Sravan: backend and memory
-- J.Amulya Lakshmi: AI prompts and data
-- B.Jothishna Singh: frontend and demo
+- A. Junesh Sravan: backend and Hindsight memory
+- J. Amulya Lakshmi: AI prompts and data
+- B. Jothishna Singh: frontend
+- A.Vagdevi : testing at different memory levels
+- J.Aswin: demo preparation and judge Q&A
