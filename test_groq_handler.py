@@ -2,13 +2,16 @@
 import unittest
 import httpx
 
-from unittest.mock import patch, MagicMock
-from groq import RateLimitError
+from types import SimpleNamespace
+from unittest.mock import patch
+from groq import RateLimitError, APIStatusError
 
 from backend.groq_handler import (
     generate_response,
     get_retry_delay,
-    GroqHandlerError
+    GroqHandlerError,
+    MODEL,
+    FALLBACK_MODEL
 )
 
 
@@ -20,7 +23,11 @@ MESSAGES = [
 ]
 
 
-def create_rate_limit_error(seconds=10.695):
+def create_rate_limit_error(
+    seconds=10.695,
+    message=None,
+    headers=None
+):
 
     request = httpx.Request(
         "POST",
@@ -29,28 +36,79 @@ def create_rate_limit_error(seconds=10.695):
 
     response = httpx.Response(
         429,
-        request=request
+        request=request,
+        headers=headers or {}
     )
 
     return RateLimitError(
-        f"Rate limit reached. Please try again in {seconds}s.",
+        message or (
+            f"Rate limit reached. "
+            f"Please try again in {seconds}s."
+        ),
         response=response,
         body=None
     )
 
 
-def create_success_response():
+def create_success_response(
+    content='{"status": "success"}'
+):
 
-    response = MagicMock()
-
-    response.choices[0].message.content = (
-        '{"status": "success"}'
+    return SimpleNamespace(
+        choices=[
+            SimpleNamespace(
+                message=SimpleNamespace(
+                    content=content
+                )
+            )
+        ]
     )
-
-    return response
 
 
 class TestGroqHandler(unittest.TestCase):
+
+    def setUp(self):
+
+        env_patch = patch.dict(
+            "os.environ",
+            {"GROQ_API_KEY": "mock-test-key"}
+        )
+
+        groq_patch = patch(
+            "backend.groq_handler.Groq"
+        )
+
+        sleep_patch = patch(
+            "backend.groq_handler.time.sleep"
+        )
+
+        env_patch.start()
+
+        self.mock_groq = groq_patch.start()
+
+        self.mock_sleep = sleep_patch.start()
+
+        self.addCleanup(env_patch.stop)
+        self.addCleanup(groq_patch.stop)
+        self.addCleanup(sleep_patch.stop)
+
+        self.client = (
+            self.mock_groq.return_value
+            .__enter__.return_value
+        )
+
+        self.create = (
+            self.client.chat.completions.create
+        )
+
+    def called_models(self):
+
+        return [
+            call.kwargs["model"]
+            for call in self.create.call_args_list
+        ]
+
+    # TEST 1: Retry delay
 
     def test_retry_delay(self):
 
@@ -60,17 +118,37 @@ class TestGroqHandler(unittest.TestCase):
 
         self.assertAlmostEqual(delay, 11.695)
 
+    # TEST 2: Compound retry duration
 
-    @patch.dict(
-        "os.environ",
-        {"GROQ_API_KEY": "mock-test-key"}
-    )
-    @patch("backend.groq_handler.Groq")
-    def test_successful_response(self, mock_groq):
+    def test_compound_retry_delay(self):
 
-        client = mock_groq.return_value.__enter__.return_value
+        error = create_rate_limit_error(
+            message="Please try again in 2m30s."
+        )
 
-        client.chat.completions.create.return_value = (
+        self.assertAlmostEqual(
+            get_retry_delay(error, 0),
+            151.0
+        )
+
+    # TEST 3: Retry-after header
+
+    def test_retry_after_header(self):
+
+        error = create_rate_limit_error(
+            headers={"retry-after": "15"}
+        )
+
+        self.assertAlmostEqual(
+            get_retry_delay(error, 0),
+            16.0
+        )
+
+    # TEST 4: Primary model success
+
+    def test_successful_response(self):
+
+        self.create.return_value = (
             create_success_response()
         )
 
@@ -82,26 +160,17 @@ class TestGroqHandler(unittest.TestCase):
         )
 
         self.assertEqual(
-            client.chat.completions.create.call_count,
-            1
+            self.called_models(),
+            [MODEL]
         )
 
+        self.mock_sleep.assert_not_called()
 
-    @patch.dict(
-        "os.environ",
-        {"GROQ_API_KEY": "mock-test-key"}
-    )
-    @patch("backend.groq_handler.time.sleep")
-    @patch("backend.groq_handler.Groq")
-    def test_rate_limit_retry(
-        self,
-        mock_groq,
-        mock_sleep
-    ):
+    # TEST 5: Short rate limit retry
 
-        client = mock_groq.return_value.__enter__.return_value
+    def test_rate_limit_retry(self):
 
-        client.chat.completions.create.side_effect = [
+        self.create.side_effect = [
             create_rate_limit_error(),
             create_success_response()
         ]
@@ -114,33 +183,22 @@ class TestGroqHandler(unittest.TestCase):
         )
 
         self.assertEqual(
-            client.chat.completions.create.call_count,
-            2
+            self.called_models(),
+            [MODEL, MODEL]
         )
 
-        mock_sleep.assert_called_once()
+        self.mock_sleep.assert_called_once()
 
         self.assertAlmostEqual(
-            mock_sleep.call_args.args[0],
+            self.mock_sleep.call_args.args[0],
             11.695
         )
 
+    # TEST 6: Maximum retries for both models
 
-    @patch.dict(
-        "os.environ",
-        {"GROQ_API_KEY": "mock-test-key"}
-    )
-    @patch("backend.groq_handler.time.sleep")
-    @patch("backend.groq_handler.Groq")
-    def test_maximum_retries(
-        self,
-        mock_groq,
-        mock_sleep
-    ):
+    def test_maximum_retries(self):
 
-        client = mock_groq.return_value.__enter__.return_value
-
-        client.chat.completions.create.side_effect = (
+        self.create.side_effect = (
             create_rate_limit_error()
         )
 
@@ -149,75 +207,257 @@ class TestGroqHandler(unittest.TestCase):
             generate_response(MESSAGES)
 
         self.assertEqual(
-            client.chat.completions.create.call_count,
-            5
+            self.create.call_count,
+            10
         )
 
         self.assertEqual(
-            mock_sleep.call_count,
+            self.called_models(),
+            [MODEL] * 5 + [FALLBACK_MODEL] * 5
+        )
+
+        self.assertEqual(
+            self.mock_sleep.call_count,
+            8
+        )
+
+    # TEST 7: Missing API key
+
+    def test_missing_api_key(self):
+
+        with patch.dict(
+            "os.environ",
+            {"GROQ_API_KEY": ""}
+        ):
+
+            with self.assertRaises(GroqHandlerError):
+
+                generate_response(MESSAGES)
+
+        self.create.assert_not_called()
+
+    # TEST 8: Immediate fallback for long quota wait
+
+    def test_long_quota_wait(self):
+
+        self.create.side_effect = [
+            create_rate_limit_error(300),
+            create_success_response()
+        ]
+
+        result = generate_response(MESSAGES)
+
+        self.assertEqual(
+            result,
+            '{"status": "success"}'
+        )
+
+        self.assertEqual(
+            self.called_models(),
+            [MODEL, FALLBACK_MODEL]
+        )
+
+        self.mock_sleep.assert_not_called()
+
+    # TEST 9: Both models quota exhausted
+
+    def test_both_models_quota_exhausted(self):
+
+        self.create.side_effect = [
+            create_rate_limit_error(300),
+            create_rate_limit_error(600)
+        ]
+
+        with self.assertRaisesRegex(
+            GroqHandlerError,
+            "Both primary and fallback models"
+        ):
+
+            generate_response(MESSAGES)
+
+        self.assertEqual(
+            self.called_models(),
+            [MODEL, FALLBACK_MODEL]
+        )
+
+        self.mock_sleep.assert_not_called()
+
+    # TEST 10: Fallback after primary retries
+
+    def test_fallback_after_primary_retries(self):
+
+        self.create.side_effect = [
+            create_rate_limit_error()
+            for _ in range(5)
+        ] + [
+            create_success_response()
+        ]
+
+        result = generate_response(MESSAGES)
+
+        self.assertEqual(
+            result,
+            '{"status": "success"}'
+        )
+
+        self.assertEqual(
+            self.called_models(),
+            [MODEL] * 5 + [FALLBACK_MODEL]
+        )
+
+        self.assertEqual(
+            self.mock_sleep.call_count,
             4
         )
 
+    # TEST 11: Fallback model can also retry
 
-    @patch.dict(
-        "os.environ",
-        {"GROQ_API_KEY": ""}
-    )
-    def test_missing_api_key(self):
+    def test_fallback_model_retry(self):
 
-        with self.assertRaises(GroqHandlerError):
+        self.create.side_effect = [
+            create_rate_limit_error(300),
+            create_rate_limit_error(),
+            create_success_response()
+        ]
 
-            generate_response(MESSAGES)
-
-
-    @patch.dict(
-        "os.environ",
-        {"GROQ_API_KEY": "mock-test-key"}
-    )
-    @patch("backend.groq_handler.time.sleep")
-    @patch("backend.groq_handler.Groq")
-    def test_long_quota_wait(
-        self,
-        mock_groq,
-        mock_sleep
-    ):
-
-        client = mock_groq.return_value.__enter__.return_value
-
-        client.chat.completions.create.side_effect = (
-            create_rate_limit_error(300)
-        )
-
-        with self.assertRaises(GroqHandlerError):
-
-            generate_response(MESSAGES)
-
-        mock_sleep.assert_not_called()
+        result = generate_response(MESSAGES)
 
         self.assertEqual(
-            client.chat.completions.create.call_count,
-            1
+            result,
+            '{"status": "success"}'
         )
 
+        self.assertEqual(
+            self.called_models(),
+            [MODEL, FALLBACK_MODEL, FALLBACK_MODEL]
+        )
 
-    @patch.dict(
-        "os.environ",
-        {"GROQ_API_KEY": "mock-test-key"}
-    )
-    @patch("backend.groq_handler.Groq")
-    def test_empty_response(self, mock_groq):
+        self.mock_sleep.assert_called_once()
 
-        client = mock_groq.return_value.__enter__.return_value
+    # TEST 12: Empty response
 
-        response = MagicMock()
+    def test_empty_response(self):
 
-        response.choices[0].message.content = ""
-
-        client.chat.completions.create.return_value = response
+        self.create.return_value = (
+            create_success_response("")
+        )
 
         with self.assertRaises(GroqHandlerError):
 
             generate_response(MESSAGES)
+
+        self.assertEqual(
+            self.called_models(),
+            [MODEL]
+        )
+
+    # TEST 13: No response choices
+
+    def test_no_response_choices(self):
+
+        self.create.return_value = (
+            SimpleNamespace(choices=[])
+        )
+
+        with self.assertRaises(GroqHandlerError):
+
+            generate_response(MESSAGES)
+
+        self.assertEqual(
+            self.called_models(),
+            [MODEL]
+        )
+
+    # TEST 14: Invalid messages
+
+    def test_invalid_messages(self):
+
+        with self.assertRaises(ValueError):
+
+            generate_response([])
+
+        self.create.assert_not_called()
+
+    # TEST 15: Invalid token limit
+
+    def test_invalid_token_limit(self):
+
+        with self.assertRaises(ValueError):
+
+            generate_response(
+                MESSAGES,
+                max_completion_tokens=0
+            )
+
+        self.create.assert_not_called()
+
+    # TEST 16: Authentication error must not fallback
+
+    def test_authentication_error_no_fallback(self):
+
+        request = httpx.Request(
+            "POST",
+            "https://api.groq.com/openai/v1/chat/completions"
+        )
+
+        response = httpx.Response(
+            401,
+            request=request
+        )
+
+        self.create.side_effect = APIStatusError(
+            "Invalid API key",
+            response=response,
+            body=None
+        )
+
+        with self.assertRaises(GroqHandlerError):
+
+            generate_response(MESSAGES)
+
+        self.assertEqual(
+            self.called_models(),
+            [MODEL]
+        )
+
+        self.mock_sleep.assert_not_called()
+
+    # TEST 17: Preserve request parameters on fallback
+
+    def test_fallback_preserves_parameters(self):
+
+        self.create.side_effect = [
+            create_rate_limit_error(300),
+            create_success_response()
+        ]
+
+        generate_response(
+            MESSAGES,
+            temperature=0.1,
+            max_completion_tokens=2048
+        )
+
+        for call in self.create.call_args_list:
+
+            self.assertEqual(
+                call.kwargs["messages"],
+                MESSAGES
+            )
+
+            self.assertEqual(
+                call.kwargs["temperature"],
+                0.1
+            )
+
+            self.assertEqual(
+                call.kwargs["max_completion_tokens"],
+                2048
+            )
+
+            self.assertEqual(
+                call.kwargs["response_format"],
+                {"type": "json_object"}
+            )
 
 
 if __name__ == "__main__":
