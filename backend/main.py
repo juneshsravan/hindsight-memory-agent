@@ -248,7 +248,11 @@ def get_deals():
 
 @app.post("/add-deal")
 def add_deal(deal: NewDeal):
-
+    if os.getenv("PUBLIC_DEMO") == "true":
+        raise HTTPException(
+            status_code=403,
+            detail="Permanent deal additions are disabled in the public demo."
+        )
     try:
 
         deal_id = memory.add_deal(

@@ -1,5 +1,5 @@
-// Change this single value if the FastAPI server uses another address.
-const API_BASE_URL = "http://127.0.0.1:8000";
+// Connect to the backend on the same server.
+const API_BASE_URL = window.location.origin;
 
 const sampleDeals = [
   { id: "demo-001", client: "Greenleaf Hospital", industry: "Healthcare", proposal_text: "We will deliver soon.", result: "lost", weakness: "vague_timeline", reason: "The team could not confirm a delivery date.", reason_source: "client_said" },
